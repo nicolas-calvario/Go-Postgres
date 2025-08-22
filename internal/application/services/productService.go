@@ -15,19 +15,19 @@ func NewProductService(r models.IProduct) *ProductService {
 	return &ProductService{repo: r}
 }
 
-func (s *ProductService) Create(name string, observations *string, price float32, tz *time.Location) (uint, error) {
+func (s *ProductService) Create(name string, observations *string, price float32) (uint, error) {
 	if name == "" {
 		return 0, errors.New("name is required")
 	}
 	if price <= 0 {
 		return 0, errors.New("price must be greater than 0")
 	}
-	now := time.Now().In(tz)
+
 	product := &models.Product{
 		Name:         name,
 		Observations: observations,
 		Price:        price,
-		CreateDate:   now,
+		CreateDate:   time.Now(),
 	}
 	return s.repo.Create(product)
 }

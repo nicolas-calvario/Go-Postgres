@@ -1,28 +1,38 @@
+// @title           Ontas API - CRUD Products
+// @version         1.0
+// @description     API CRUD en Go
+// @BasePath        /
+
 package main
 
 import (
 	"log"
 	"net/http"
 
-	"github.com/nicolas-calvario/Go-Postgres/internal/application/services"
-	"github.com/nicolas-calvario/Go-Postgres/internal/handler"
-	"github.com/nicolas-calvario/Go-Postgres/internal/infrastructure"
+	docs "github.com/nicolas-calvario/Go-Postgres/docs"
+	productApp "github.com/nicolas-calvario/Go-Postgres/internal/application/services"
+	productHandler "github.com/nicolas-calvario/Go-Postgres/internal/handler"
+	productInfra "github.com/nicolas-calvario/Go-Postgres/internal/infrastructure"
 	database "github.com/nicolas-calvario/Go-Postgres/pkg/DataBase"
+	httpSwagger "github.com/swaggo/http-swagger"
 )
 
 func main() {
-	database := database.ConnectPsql()
+	docs.SwaggerInfo.Title = "Ontas API - CRUD Products"
+	docs.SwaggerInfo.Version = "1.0"
+	docs.SwaggerInfo.BasePath = "/"
 
-	repo := infrastructure.NewPostgresRepository(database)
-	service := services.NewProductService(repo)
-	ph := handler.NewProductHandler(service)
+	db := database.ConnectPsql()
+
+	repo := productInfra.NewPostgresRepository(db)
+	service := productApp.NewProductService(repo)
+	ph := productHandler.NewProductHandler(service)
 
 	mux := http.NewServeMux()
-	handler.RegisterProductRoutes(mux, ph)
+	productHandler.RegisterProductRoutes(mux, ph)
+
+	mux.Handle("/swagger/", httpSwagger.WrapHandler)
 
 	log.Println("Server escuchando en :8080")
-	if err := http.ListenAndServe(":8080", mux); err != nil {
-		log.Fatal(err)
-	}
-
+	log.Fatal(http.ListenAndServe(":8080", mux))
 }
